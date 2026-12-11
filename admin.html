@@ -1,0 +1,1724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>HS Laptop — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --accent:#1d6fe0; --accent-ink:#ffffff; --accent-soft:rgba(29,111,224,.12);
+    --bg:#f2f5f9; --surface:#ffffff; --surface-2:#e9eef5; --line:#d9e1ec;
+    --ink:#12233c; --ink-2:#51637c; --ink-3:#8595ab;
+    --good:#12805c; --good-bg:rgba(18,128,92,.12);
+    --warn:#b25e09; --warn-bg:rgba(217,119,6,.14);
+    --bad:#c62f3b; --bad-bg:rgba(198,47,59,.10);
+    --wa:#1faa55;
+    --shadow:0 10px 30px rgba(18,35,60,.08);
+    --radius:14px;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --bg:#0b1220; --surface:#121c30; --surface-2:#1a2740; --line:#263650;
+    --ink:#e8eef7; --ink-2:#a7b6cc; --ink-3:#7186a3;
+    --good:#3ecf9a; --good-bg:rgba(62,207,154,.13);
+    --warn:#f2a950; --warn-bg:rgba(242,169,80,.13);
+    --bad:#ff7a85; --bad-bg:rgba(255,122,133,.12);
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme: dark){
+    html:not([data-theme]){
+      --bg:#0b1220; --surface:#121c30; --surface-2:#1a2740; --line:#263650;
+      --ink:#e8eef7; --ink-2:#a7b6cc; --ink-3:#7186a3;
+      --good:#3ecf9a; --good-bg:rgba(62,207,154,.13);
+      --warn:#f2a950; --warn-bg:rgba(242,169,80,.13);
+      --bad:#ff7a85; --bad-bg:rgba(255,122,133,.12);
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      color-scheme:dark;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px; line-height:1.5;
+  }
+  h1,h2,h3{ font-family:"Sora","Manrope",sans-serif; margin:0; letter-spacing:-.01em; }
+  button,[role="button"],select,summary,input:not([type="checkbox"]){ min-height:2.25rem; }
+  button{ font:inherit; cursor:pointer; }
+  input,select,textarea{ font:inherit; color:var(--ink); }
+  img{ display:block; max-width:100%; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+
+  /* ---------- Layout ---------- */
+  .app{ display:grid; grid-template-columns:248px 1fr; min-height:100dvh; }
+  .side{
+    background:var(--surface); border-right:1px solid var(--line);
+    padding:20px 14px; display:flex; flex-direction:column; gap:6px;
+    position:sticky; top:0; height:100dvh; overflow-y:auto;
+  }
+  .brand{ padding:2px 8px 16px; }
+  .brand .bname{ font-family:"Sora",sans-serif; font-weight:800; font-size:20px; }
+  .brand .bname span{ color:var(--accent); }
+  .brand .bsub{ color:var(--ink-2); font-size:12.5px; font-weight:600; margin-top:2px; }
+  .navbtn{
+    display:flex; align-items:center; gap:11px; width:100%; text-align:left;
+    background:none; border:0; border-radius:10px; padding:10px 12px;
+    color:var(--ink-2); font-weight:700; font-size:14.5px; min-height:44px;
+  }
+  .navbtn svg{ width:19px; height:19px; flex:none; }
+  .navbtn:hover{ background:var(--surface-2); color:var(--ink); }
+  .navbtn.on{ background:var(--accent); color:var(--accent-ink); }
+  .navbtn .pill{
+    margin-left:auto; background:var(--bad); color:#fff; font-size:11px; font-weight:800;
+    min-width:20px; height:20px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center; padding:0 6px;
+  }
+  .navbtn .pill[hidden]{ display:none; }
+  .navbtn.on .pill{ background:rgba(255,255,255,.25); }
+  .side .spacer{ flex:1; }
+  .side-note{ font-size:12px; color:var(--ink-3); padding:10px 8px 0; border-top:1px solid var(--line); margin-top:10px; }
+  a.navbtn{ text-decoration:none; }
+  #loginScreen{ min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--bg); }
+  #loginScreen[hidden]{ display:none; }
+  .login-card{ width:100%; max-width:430px; padding:28px; }
+  .login-card h1{ font-size:22px; margin:12px 0 4px; }
+  .login-card .field{ margin-top:12px; }
+  .login-card .btn{ width:100%; margin-top:16px; }
+  .login-err{ color:var(--bad); font-weight:700; font-size:13.5px; margin-top:12px; }
+  .main{ padding:26px 28px 60px; min-width:0; }
+  .wrap{ max-width:1060px; margin:0 auto; }
+
+  .topbar{ display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
+  .topbar h1{ font-size:26px; font-weight:800; }
+  .topbar .sub{ color:var(--ink-2); font-size:14px; margin-top:3px; max-width:56ch; }
+  .topbar .actions{ margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* ---------- Buttons & fields ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border-radius:10px; border:1px solid var(--line); background:var(--surface);
+    color:var(--ink); font-weight:700; font-size:14px; padding:8px 14px; min-height:40px;
+    text-decoration:none;
+  }
+  .btn:hover{ border-color:var(--ink-3); }
+  .btn svg{ width:16px; height:16px; }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .btn.primary:hover{ filter:brightness(1.07); }
+  .btn.wa{ background:var(--wa); border-color:var(--wa); color:#fff; }
+  .btn.danger{ color:var(--bad); border-color:var(--bad-bg); background:var(--bad-bg); }
+  .btn.small{ min-height:36px; padding:5px 11px; font-size:13px; border-radius:8px; }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{ font-size:12.5px; font-weight:800; color:var(--ink-2); letter-spacing:.02em; }
+  .field input,.field select,.field textarea{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:9px 12px; min-height:42px; width:100%;
+  }
+  .field textarea{ resize:vertical; min-height:64px; }
+  .field input:focus,.field select:focus,.field textarea:focus{ border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-soft); }
+  .hint{ font-size:12.5px; color:var(--ink-3); }
+
+  /* ---------- Cards / stats ---------- */
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat{ padding:16px 18px; }
+  .stat .k{ font-size:12.5px; font-weight:800; color:var(--ink-2); letter-spacing:.03em; text-transform:uppercase; }
+  .stat .v{ font-family:"Sora",sans-serif; font-size:30px; font-weight:800; margin-top:4px; }
+  .stat .d{ font-size:12.5px; color:var(--ink-3); margin-top:2px; }
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .panel{ padding:18px; }
+  .panel h2{ font-size:17px; font-weight:700; margin-bottom:4px; }
+  .panel .psub{ color:var(--ink-2); font-size:13.5px; margin-bottom:14px; }
+
+  /* ---------- Tables & rows ---------- */
+  .toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+  .toolbar .grow{ flex:1 1 220px; }
+  .list{ display:flex; flex-direction:column; }
+  .lrow{
+    display:flex; gap:14px; align-items:center; padding:12px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .lrow:last-child{ border-bottom:0; }
+  .lrow .thumb{ width:76px; height:56px; object-fit:cover; border-radius:9px; background:var(--surface-2); flex:none; }
+  .lrow .info{ min-width:0; flex:1; }
+  .lrow .nm{ font-weight:800; font-size:15px; }
+  .lrow .meta{ color:var(--ink-2); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lrow .rowacts{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  .price-inp{ width:128px; }
+  .price-inp input{ text-align:right; font-weight:700; }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800;
+    padding:3px 10px; border-radius:99px; background:var(--surface-2); color:var(--ink-2); white-space:nowrap;
+  }
+  .chip.cat{ background:var(--accent-soft); color:var(--accent); }
+  .badge{ display:inline-flex; align-items:center; font-size:12px; font-weight:800; padding:3px 10px; border-radius:99px; white-space:nowrap; }
+  .badge.new{ background:var(--warn-bg); color:var(--warn); }
+  .badge.confirmed{ background:var(--accent-soft); color:var(--accent); }
+  .badge.delivered{ background:var(--good-bg); color:var(--good); }
+  .badge.cancelled{ background:var(--bad-bg); color:var(--bad); }
+  .badge.instock{ background:var(--good-bg); color:var(--good); }
+  .badge.outstock{ background:var(--bad-bg); color:var(--bad); }
+
+  /* toggle switch */
+  .switch{ position:relative; display:inline-flex; align-items:center; cursor:pointer; min-height:36px; padding:4px; }
+  .switch input{ position:absolute; opacity:0; width:100%; height:100%; cursor:pointer; margin:0; }
+  .switch .tr{ width:46px; height:26px; border-radius:99px; background:var(--surface-2); border:1px solid var(--line); transition:background .15s; flex:none; position:relative; }
+  .switch .tr::after{ content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--surface); box-shadow:0 1px 4px rgba(0,0,0,.25); transition:left .15s; }
+  .switch input:checked + .tr{ background:var(--good); border-color:var(--good); }
+  .switch input:checked + .tr::after{ left:22px; }
+  .switch input:focus-visible + .tr{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* orders */
+  .orow{ padding:14px; border-bottom:1px solid var(--line); }
+  .orow:last-child{ border-bottom:0; }
+  .orow .ohead{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .orow .oname{ font-weight:800; font-size:15.5px; }
+  .orow .odetails{ color:var(--ink-2); font-size:13.5px; margin-top:5px; display:grid; gap:2px; }
+  .orow .oacts{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .orow select.status{ min-height:38px; border-radius:9px; border:1px solid var(--line); background:var(--surface); padding:5px 9px; font-weight:700; }
+
+  .empty{ padding:34px 18px; text-align:center; color:var(--ink-2); }
+  .empty .big{ font-family:"Sora",sans-serif; font-weight:700; font-size:17px; color:var(--ink); margin-bottom:5px; }
+
+  /* chips manager */
+  .chiprow{ display:flex; flex-wrap:wrap; gap:8px; }
+  .mgchip{
+    display:inline-flex; align-items:center; gap:8px; background:var(--surface-2);
+    border:1px solid var(--line); border-radius:99px; padding:6px 8px 6px 14px; font-weight:700; font-size:14px; min-height:38px;
+  }
+  .mgchip .cnt{ color:var(--ink-3); font-size:12.5px; font-weight:700; }
+  .mgchip button{
+    border:0; background:var(--bad-bg); color:var(--bad); width:26px; height:26px; min-height:26px;
+    border-radius:50%; font-weight:800; display:inline-flex; align-items:center; justify-content:center; font-size:14px; line-height:1;
+  }
+  .addrow{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .addrow input{ flex:1 1 180px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:9px 12px; min-height:42px; }
+
+  /* sale rows */
+  .srow{ display:flex; gap:14px; align-items:center; padding:14px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .srow:last-child{ border-bottom:0; }
+  .srow .sinfo{ flex:1 1 200px; min-width:0; }
+  .srow .sname{ font-weight:800; font-size:15.5px; }
+  .srow .sdesc{ color:var(--ink-2); font-size:13px; }
+  .srow .sfields{ display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; }
+  .srow .sfields .field input{ min-height:38px; }
+  .live-dot{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--good); }
+  .live-dot::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--good); }
+
+  /* hero preview */
+  .hero-prev{
+    border-radius:var(--radius); overflow:hidden; border:1px solid var(--line);
+    background:linear-gradient(135deg,#0d213f 0%,#123a6e 58%,#1d6fe0 130%); color:#fff;
+    padding:26px; display:grid; grid-template-columns:1.1fr .9fr; gap:18px; align-items:center;
+  }
+  html[data-theme="dark"] .hero-prev{ background:linear-gradient(135deg,#081426 0%,#0e2a52 58%,#175cb4 130%); }
+  .hero-prev .eyebrow{ font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#9ec5ff; }
+  .hero-prev h3{ font-size:30px; font-weight:800; line-height:1.15; margin:8px 0; }
+  .hero-prev p{ color:#cfe2fb; font-size:14px; margin:0 0 14px; }
+  .hero-prev .hbtns{ display:flex; gap:8px; flex-wrap:wrap; }
+  .hero-prev .hbtn{ background:#fff; color:#0d213f; border-radius:9px; padding:8px 14px; font-weight:800; font-size:13.5px; }
+  .hero-prev .hbtn.ghost{ background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); }
+  .hero-prev img{ width:100%; border-radius:12px; background:rgba(255,255,255,.08); }
+  .hero-prev .hmodel{ text-align:center; font-weight:800; font-size:13.5px; margin-top:8px; color:#dbeafe; }
+
+  /* theme swatches */
+  .swatches{ display:flex; gap:10px; flex-wrap:wrap; }
+  .swatch{
+    width:52px; height:52px; border-radius:14px; border:3px solid transparent; padding:0; min-height:52px;
+    display:flex; align-items:flex-end; justify-content:center; overflow:hidden;
+  }
+  .swatch.on{ border-color:var(--ink); }
+  .swatch span{ font-size:9.5px; font-weight:800; color:#fff; background:rgba(0,0,0,.35); width:100%; text-align:center; padding:2px 0; }
+
+  /* modal */
+  .modal{ position:fixed; inset:0; background:rgba(6,12,24,.55); display:none; align-items:flex-end; justify-content:center; z-index:60; padding:0; }
+  .modal.open{ display:flex; }
+  .modal-box{
+    background:var(--surface); width:100%; max-width:640px; max-height:92dvh; overflow-y:auto;
+    border-radius:18px 18px 0 0; padding:22px; box-shadow:var(--shadow);
+  }
+  @media (min-width:700px){ .modal{ align-items:center; padding:20px; } .modal-box{ border-radius:18px; } }
+  .modal-box h2{ font-size:19px; margin-bottom:2px; }
+  .modal-box .msub{ color:var(--ink-2); font-size:13.5px; margin-bottom:16px; }
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .form-grid .full{ grid-column:1 / -1; }
+  .photo-pick{ display:flex; gap:12px; align-items:center; }
+  .photo-pick img{ width:110px; height:78px; object-fit:cover; border-radius:10px; background:var(--surface-2); border:1px solid var(--line); }
+  .modal-acts{ display:flex; gap:8px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap; }
+
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%,80px); z-index:80;
+    background:var(--ink); color:var(--bg); font-weight:700; font-size:14px;
+    padding:11px 18px; border-radius:99px; box-shadow:var(--shadow); opacity:0; transition:all .25s; max-width:92vw; text-align:center;
+  }
+  .toast.show{ transform:translate(-50%,0); opacity:1; }
+  .notice{
+    background:var(--warn-bg); color:var(--ink); border:1px solid var(--warn);
+    border-radius:var(--radius); padding:13px 16px; font-size:14px; margin-bottom:18px;
+  }
+  .notice strong{ color:var(--warn); }
+  .view[hidden]{ display:none; }
+  .bar-row{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:14px; }
+  .bar-row:last-child{ border-bottom:0; }
+  .bar-row .bl{ flex:0 0 46%; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; }
+  .bar-track{ flex:1; height:9px; background:var(--surface-2); border-radius:99px; overflow:hidden; }
+  .bar-fill{ height:100%; background:var(--accent); border-radius:99px; }
+  .bar-row .bv{ font-weight:800; min-width:52px; text-align:right; }
+
+  @media (max-width:860px){
+    .app{ grid-template-columns:1fr; }
+    .side{
+      position:sticky; top:0; z-index:40; height:auto; flex-direction:row; align-items:center;
+      padding:10px 12px; gap:4px; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line);
+    }
+    .brand{ padding:0 8px 0 2px; flex:none; }
+    .brand .bname{ font-size:17px; }
+    .brand .bsub{ display:none; }
+    .navbtn{ width:auto; flex:none; padding:8px 11px; }
+    .navbtn .lbl{ display:none; }
+    .navbtn.on .lbl{ display:inline; }
+    .navbtn svg{ width:20px; height:20px; }
+    .side .spacer,.side-note{ display:none; }
+    .main{ padding:18px 14px 50px; }
+    .cols{ grid-template-columns:1fr; }
+    .hero-prev{ grid-template-columns:1fr; }
+    .form-grid{ grid-template-columns:1fr; }
+    .lrow{ flex-wrap:wrap; }
+    .lrow .thumb{ width:64px; height:48px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div id="loginScreen" hidden>
+  <div class="login-card card">
+    <div class="brand" style="padding:0 0 4px">
+      <div class="bname">HS <span>Laptop</span></div>
+      <div class="bsub">Admin Panel — dukaan ka control room</div>
+    </div>
+    <h1 id="loginTitle">Admin Login</h1>
+    <p class="hint" id="loginSub">Apni Gmail aur password se login karein — ye Supabase account se jura hai, is liye wahi Gmail use karein jo admin list mein hai.</p>
+    <div id="setupBox" hidden>
+      <div class="field"><label for="suEmail">Gmail</label><input id="suEmail" type="email" placeholder="aapki@gmail.com" /></div>
+      <div class="field"><label for="suPass">Password (kam az kam 6 harf)</label><input id="suPass" type="password" /></div>
+      <div class="field"><label for="suPass2">Password dobara likhein</label><input id="suPass2" type="password" /></div>
+      <button class="btn primary" id="setupBtn">Admin Login Set Karein</button>
+      <button class="btn" id="backLogin" style="margin-top:8px">Login par wapas</button>
+      <p class="login-err" id="setupErr" hidden></p>
+    </div>
+    <div id="loginBox">
+      <div class="field"><label for="liEmail">Gmail</label><input id="liEmail" type="email" placeholder="aapki@gmail.com" /></div>
+      <div class="field"><label for="liPass">Password</label><input id="liPass" type="password" /></div>
+      <button class="btn primary" id="loginBtn">Login</button>
+      <button class="btn" id="setupToggle" style="margin-top:8px">Pehli dafa hain? Setup karein</button>
+    </div>
+    <p class="login-err" id="loginErr" hidden></p>
+    <p class="hint" style="margin-top:14px">Pehli dafa "Setup" se apni Gmail aur password bana lein — account Supabase mein banta hai, phir usi Gmail aur password se login karein.</p>
+    <button class="btn" id="loginThemeBtn">Dark / Light Mode</button>
+  </div>
+</div>
+<div class="app" id="appRoot">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side">
+    <div class="brand">
+      <div class="bname">HS <span>Laptop</span></div>
+      <div class="bsub">Admin Panel — dukaan ka control room</div>
+    </div>
+    <button class="navbtn on" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Dashboard</span></button>
+    <button class="navbtn" data-view="laptops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M2 19h20"/></svg><span class="lbl">Laptops</span></button>
+    <button class="navbtn" data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h15l-1.7 8.5a2 2 0 0 1-2 1.5H8.6a2 2 0 0 1-2-1.6L4 3H2"/><circle cx="9" cy="21" r="1.4"/><circle cx="17" cy="21" r="1.4"/></svg><span class="lbl">Orders</span><span class="pill" id="newOrderPill" hidden>0</span></button>
+    <button class="navbtn" data-view="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a2 2 0 0 1 2-2h2v18H6a2 2 0 0 1-2-2z"/><path d="M8 3h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H8"/><path d="M13 8h4M13 12h4"/></svg><span class="lbl">Brands &amp; Categories</span></button>
+    <button class="navbtn" data-view="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6.5c-.7-1-2.4-1.5-5-1.5-3 0-4.5 1.3-4.5 3.2 0 4.4 9.6 2.3 9.6 6.6 0 1.9-1.7 3.2-5.1 3.2-2.6 0-4.5-.7-5.4-1.8"/></svg><span class="lbl">Sales &amp; Coupons</span></button>
+    <button class="navbtn" data-view="hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-4.5-4.5L9 18"/></svg><span class="lbl">Hero Banner</span></button>
+    <button class="navbtn" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95a7 7 0 0 0-2.42-1.4L13.7 2.6h-3.4l-.38 2.54a7 7 0 0 0-2.42 1.4l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.42 1.4l.38 2.54h3.4l.38-2.54a7 7 0 0 0 2.42-1.4l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4z"/></svg><span class="lbl">Settings</span></button>
+    <div class="spacer"></div>
+    <a class="navbtn" href="https://hs-laptop.vercel.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg><span class="lbl">Website Kholo</span></a>
+    <button class="navbtn" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">Logout</span></button>
+    <button class="navbtn" id="themeToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lbl">Dark / Light Mode</span></button>
+    <div class="side-note">Live connected: Tabdeelian Supabase mein save hoti hain aur live website par khud lagti hain. Website ke orders yahan Orders mein khud aate hain.</div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <div class="wrap">
+
+      <!-- ======== DASHBOARD ======== -->
+      <section class="view" id="view-dashboard">
+        <div class="notice"><strong>Live connected:</strong> Ye panel Supabase se jura hai. Yahan ki gayi tabdeelian (laptops, prices, stock, sale, coupons, hero, theme, WhatsApp number) live website par khud lag jati hain — website kholne par taza data dikhega. Website se aaye orders yahan Orders mein khud aajate hain.</div>
+        <div class="topbar">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="sub">Dukaan ki halat ek nazar mein — kitne orders aaye, kya bik raha hai, aur stock kaisa hai.</p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="dashAddOrder">+ Naya Order Likhein</button>
+            <button class="btn" id="dashExport">Export File</button>
+          </div>
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="cols">
+          <div class="card panel">
+            <h2>Sab se zyada bikne wala laptop</h2>
+            <p class="psub">Delivered aur confirmed orders ki bunyad par.</p>
+            <div id="bestSeller"></div>
+          </div>
+          <div class="card panel">
+            <h2>Taza orders</h2>
+            <p class="psub">Sab se naye orders pehle. Poori list Orders wale page par hai.</p>
+            <div id="recentOrders"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== LAPTOPS ======== -->
+      <section class="view" id="view-laptops" hidden>
+        <div class="topbar">
+          <div>
+            <h1>Laptops</h1>
+            <p class="sub">Naya laptop add karein, photo/specs badlein, price set karein aur stock on/off karein. Price khali ho to website par “WhatsApp par confirm” chalta rahega.</p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="addLaptopBtn">+ Naya Laptop</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="field grow">
+            <label for="lapSearch">Search</label>
+            <input id="lapSearch" type="search" placeholder="Laptop ka naam likhein… jaise “Victus”" />
+          </div>
+          <div class="field">
+            <label for="lapBrandFilter">Brand</label>
+            <select id="lapBrandFilter"></select>
+          </div>
+          <div class="field">
+            <label for="lapStockFilter">Stock</label>
+            <select id="lapStockFilter">
+              <option value="all">Sab</option>
+              <option value="in">Sirf Available</option>
+              <option value="out">Sirf Khatam (Out of Stock)</option>
+            </select>
+          </div>
+        </div>
+        <div class="card"><div class="list" id="laptopList"></div></div>
+        <p class="hint" style="margin-top:10px" id="laptopCount"></p>
+      </section>
+
+      <!-- ======== ORDERS ======== -->
+      <section class="view" id="view-orders" hidden>
+        <div class="topbar">
+          <div>
+            <h1>Orders</h1>
+            <p class="sub">Website se aaye orders yahan khud aajate hain — WhatsApp par aaya order bhi yahan likh sakte hain. Naam, number, address aur halat (Naya / Confirm / Delivered) yahin se track hogi.</p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="addOrderBtn">+ Order Add Karein</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="field">
+            <label for="ordFilter">Halat (Status)</label>
+            <select id="ordFilter">
+              <option value="all">Sab Orders</option>
+              <option value="new">Naye</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label for="ordSearch">Search</label>
+            <input id="ordSearch" type="search" placeholder="Customer naam ya number…" />
+          </div>
+        </div>
+        <div class="card"><div id="orderList"></div></div>
+      </section>
+
+      <!-- ======== BRANDS & CATEGORIES ======== -->
+      <section class="view" id="view-catalog" hidden>
+        <div class="topbar">
+          <div>
+            <h1>Brands &amp; Categories</h1>
+            <p class="sub">Naya brand ya naya section (category) add karein, ya purana hata dein. Jis brand/category ke laptops mojood hain, wo pehle laptops hataay baghair delete nahi hoga.</p>
+          </div>
+        </div>
+        <div class="cols">
+          <div class="card panel">
+            <h2>Brands</h2>
+            <p class="psub">Website ke brand sections inhi se bante hain.</p>
+            <div class="chiprow" id="brandChips"></div>
+            <div class="addrow">
+              <input id="newBrandInp" type="text" placeholder="Naya brand… jaise “Huawei”" />
+              <button class="btn primary" id="addBrandBtn">Add Karein</button>
+            </div>
+          </div>
+          <div class="card panel">
+            <h2>Categories (Sections)</h2>
+            <p class="psub">Har laptop kisi ek category mein aata hai — Gaming, Business waghera.</p>
+            <div class="chiprow" id="catChips"></div>
+            <div class="addrow">
+              <input id="newCatInp" type="text" placeholder="Nayi category… jaise “Student”" />
+              <button class="btn primary" id="addCatBtn">Add Karein</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== SALES & COUPONS ======== -->
+      <section class="view" id="view-sales" hidden>
+        <div class="notice"><strong>Live connected:</strong> Sale ya coupon yahan on karte hi live website par lag jata hai — koi Export file nahi chahiye.</div>
+        <div class="topbar">
+          <div>
+            <h1>Sales &amp; Coupons</h1>
+            <p class="sub">Azadi Offer, 11.11 aur 12.12 jaisi sales yahan se on/off karein aur discount % apni marzi ka rakhein. Ek waqt mein sirf ek sale selected hoti hai. Apne coupons bhi bana sakte hain.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:14px"><div id="campaignList"></div></div>
+        <div class="card panel" style="margin-bottom:14px">
+          <h2>Apni Sale Banayein (Custom Sale)</h2>
+          <p class="psub">Azadi / 11.11 / 12.12 ke ilawa apni marzi ki sale bhi bana sakte hain — naam, discount aur coupon code dein, phir upar wali list se use selected karein.</p>
+          <div class="addrow" style="margin-top:0">
+            <input id="newSaleName" type="text" placeholder="Sale ka naam… jaise Eid Sale" style="flex:1 1 160px" />
+            <input id="newSaleOff" type="number" min="1" max="90" placeholder="Discount %" style="flex:0 1 110px" />
+            <input id="newSaleCode" type="text" placeholder="Coupon code… jaise EID20" style="flex:1 1 150px" />
+            <button class="btn primary" id="addSaleBtn">Sale Add Karein</button>
+          </div>
+          <p class="hint" style="margin-top:12px">Note: Ye panel aur website alag files hain — yahan ki gayi tabdeeli website par tab lagegi jab Export wali file website mein update ki jaye. Panel khud live website ko nahi badalta.</p>
+        </div>
+        <div class="card panel">
+          <h2>Extra Coupons</h2>
+          <p class="psub">Ye coupons sale ke baghair bhi cart mein chalte hain — jaise WELCOME5. Discount % badal kar Enter dabayein to coupon edit ho jayega.</p>
+          <div id="couponList"></div>
+          <div class="addrow">
+            <input id="newCouponCode" type="text" placeholder="Coupon code… jaise STUDENT10" style="flex:1 1 160px" />
+            <input id="newCouponOff" type="number" min="1" max="90" placeholder="Discount %" style="flex:0 1 120px" />
+            <button class="btn primary" id="addCouponBtn">Coupon Add Karein</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== HERO BANNER ======== -->
+      <section class="view" id="view-hero" hidden>
+        <div class="topbar">
+          <div>
+            <h1>Hero Banner</h1>
+            <p class="sub">Website ke sab se upar wale hisse ka laptop aur text yahan se badlein. Neeche preview hai — Export file website mein lagane ke baad wahan aisa hi dikhega.</p>
+          </div>
+        </div>
+        <div class="cols" style="align-items:start">
+          <div class="card panel">
+            <h2>Hero ki settings</h2>
+            <p class="psub">Featured laptops mein se hero wala laptop chunein.</p>
+            <div style="display:grid;gap:12px">
+              <div class="field">
+                <label for="heroLaptopSel">Hero Laptop</label>
+                <select id="heroLaptopSel"></select>
+              </div>
+              <div class="field">
+                <label for="heroEyebrow">Upar wali chhoti line (Eyebrow)</label>
+                <input id="heroEyebrow" type="text" />
+              </div>
+              <div class="field">
+                <label for="heroTitle">Bari Heading</label>
+                <input id="heroTitle" type="text" />
+              </div>
+              <div class="field">
+                <label for="heroSub">Neeche wali line</label>
+                <textarea id="heroSub"></textarea>
+              </div>
+              <div class="field">
+                <label for="heroRotate">Hero laptops kitni dair mein badlein (seconds)</label>
+                <input id="heroRotate" type="number" min="2" max="30" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="hero-prev" id="heroPreview"></div>
+            <p class="hint" style="margin-top:10px">Website par hero mein featured laptops bari bari khud badalte rehte hain — pehla laptop wahi hoga jo aap yahan chunein ge.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== SETTINGS ======== -->
+      <section class="view" id="view-settings" hidden>
+        <div class="topbar">
+          <div>
+            <h1>Settings</h1>
+            <p class="sub">WhatsApp number, website ki theme aur mode — sab yahan se control hota hai.</p>
+          </div>
+        </div>
+        <div class="cols" style="align-items:start">
+          <div class="card panel">
+            <h2>WhatsApp Number</h2>
+            <p class="psub">Saare orders isi number par jayenge. Naya number Export file ke zariye website mein update hoga — us ke baad website ke tamam order buttons naye number par ho jayenge.</p>
+            <div class="field">
+              <label for="waInput">Order wala WhatsApp number</label>
+              <input id="waInput" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+              <button class="btn primary" id="waSaveBtn">Number Save Karein</button>
+              <a class="btn wa" id="waTestBtn" href="#" target="_blank" rel="noopener">Is number par test message</a>
+            </div>
+          </div>
+          <div class="card panel">
+            <h2>Website Theme</h2>
+            <p class="psub">Website ka rang chunein — header, buttons aur badges sab isi rang ke ho jayenge.</p>
+            <div class="swatches" id="themeSwatches"></div>
+            <div class="field" style="margin-top:16px">
+              <label for="siteModeSel">Website ka default mode</label>
+              <select id="siteModeSel">
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+                <option value="auto">Customer ke phone ki setting (Auto)</option>
+              </select>
+            </div>
+            <p class="hint" style="margin-top:8px">Website par dark/light badalne ka button pehle se mojood hai — ye setting sirf pehli dafa khulne par konsa mode aaye, wo tay karti hai.</p>
+          </div>
+        </div>
+        <div class="card panel" style="margin-top:14px">
+          <h2>Admin Login</h2>
+          <p class="psub">Login wali Gmail: <b id="adminEmailShow"></b> — password badalne ke liye pehle purana password likhein.</p>
+          <div class="field"><label for="curPass">Purana password</label><input id="curPass" type="password" /></div>
+          <div class="field" style="margin-top:10px"><label for="newPass">Naya password (kam az kam 6 harf)</label><input id="newPass" type="password" /></div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn primary" id="changePassBtn">Password Badlein</button>
+            <button class="btn danger" id="logoutBtn2">Logout</button>
+          </div>
+        </div>
+        <div class="card panel" style="margin-top:14px">
+          <h2>Export — Website mein lagane wali file</h2>
+          <p class="psub">Is panel mein ki gayi saari tabdeelian (laptops, prices, stock, hero, sales, WhatsApp number, theme) ek file mein download karein. Ye file website update karte waqt kaam aati hai.</p>
+          <button class="btn primary" id="exportBtn">Updated File Download Karein (JSON)</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ================= LAPTOP MODAL ================= -->
+<div class="modal" id="laptopModal" role="dialog" aria-modal="true" aria-labelledby="lapModalTitle">
+  <div class="modal-box">
+    <h2 id="lapModalTitle">Naya Laptop</h2>
+    <p class="msub">Photo, specs, price aur stock — sab yahan se set hota hai.</p>
+    <form id="laptopForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Photo</label>
+          <div class="photo-pick">
+            <img id="lfPhotoPrev" alt="Laptop ki photo preview" />
+            <div>
+              <input id="lfPhotoFile" type="file" accept="image/*" />
+              <p class="hint" style="margin-top:6px">Apne phone/computer se photo chunein. Purani photo rakhni ho to khali chhor dein.</p>
+            </div>
+          </div>
+        </div>
+        <div class="field full">
+          <label for="lfName">Laptop ka naam *</label>
+          <input id="lfName" type="text" required placeholder="jaise HP Victus 15" />
+        </div>
+        <div class="field">
+          <label for="lfBrand">Brand *</label>
+          <select id="lfBrand" required></select>
+        </div>
+        <div class="field">
+          <label for="lfCat">Category *</label>
+          <select id="lfCat" required></select>
+        </div>
+        <div class="field full">
+          <label for="lfSpecs">Specs *</label>
+          <input id="lfSpecs" type="text" required placeholder="15.6″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD" />
+        </div>
+        <div class="field">
+          <label for="lfPrice">Price (Rs) — khali = WhatsApp par confirm</label>
+          <input id="lfPrice" type="number" min="0" step="1" placeholder="jaise 185000" />
+        </div>
+        <div class="field">
+          <label for="lfStockQty">Stock (kitne piece hain)</label>
+          <input id="lfStockQty" type="number" min="0" step="1" />
+        </div>
+        <label style="display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-weight:700">
+          <input type="checkbox" id="lfInStock" style="width:20px;height:20px" /> Stock Available hai (on = website par milega)
+        </label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-weight:700">
+          <input type="checkbox" id="lfFeatured" style="width:20px;height:20px" /> Featured — hero aur featured section mein dikhe
+        </label>
+      </div>
+      <div class="modal-acts">
+        <button type="button" class="btn danger" id="lfDelete" hidden>Delete Karein</button>
+        <span style="flex:1"></span>
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save Karein</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= ORDER MODAL ================= -->
+<div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="ordModalTitle">
+  <div class="modal-box">
+    <h2 id="ordModalTitle">Naya Order</h2>
+    <p class="msub">WhatsApp par aaya order yahan likh dein taake halat track ho sake.</p>
+    <form id="orderForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="ofName">Customer ka naam *</label>
+          <input id="ofName" type="text" required />
+        </div>
+        <div class="field">
+          <label for="ofPhone">Mobile / WhatsApp number *</label>
+          <input id="ofPhone" type="tel" required placeholder="03XX XXXXXXX" />
+        </div>
+        <div class="field full">
+          <label for="ofAddress">Address *</label>
+          <textarea id="ofAddress" required placeholder="Ghar/mohalla, sheher"></textarea>
+        </div>
+        <div class="field">
+          <label for="ofLaptop">Laptop *</label>
+          <select id="ofLaptop" required></select>
+        </div>
+        <div class="field">
+          <label for="ofQty">Quantity</label>
+          <input id="ofQty" type="number" min="1" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="ofCity">Sheher (City)</label>
+          <input id="ofCity" type="text" placeholder="jaise Multan" />
+        </div>
+        <div class="field">
+          <label for="ofStatus">Halat (Status)</label>
+          <select id="ofStatus">
+            <option value="new">Naya (New)</option>
+            <option value="confirmed">Confirm</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-acts">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Order Save Karein</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============ SUPABASE LIVE: auth + data (website se live jura hua) ============ */
+(function(){
+  try{ var _t = localStorage.getItem("hsPanelThemeV1"); if(_t) document.body.setAttribute("data-panel-theme", _t); }catch(e){}
+})();
+var SB_URL = "https://gwyazjxvoszyptnvhott.supabase.co";
+var SB_KEY = "sb_publishable_C5CVw-FOIpKOIyrosG9GNw_TcMU3tmQ";
+var sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+var sbAuthed = false;
+var sbUserEmail = "";
+var sbSyncTimer = null;
+var sbOrderTimer = null;
+
+var LS_STATE = "hsAdminStateV1";
+var LS_PANEL_THEME = "hsPanelThemeV1";
+
+var loginErr = byId("loginErr");
+var setupErr = byId("setupErr");
+function showLogin(){
+  byId("appRoot").style.display = "none";
+  var sc = byId("loginScreen"); sc.hidden = false;
+  byId("loginBox").hidden = false;
+  byId("setupBox").hidden = true;
+  byId("loginErr").hidden = true;
+  byId("setupErr").hidden = true;
+  byId("liEmail").focus();
+}
+function showApp(){
+  byId("loginScreen").hidden = true;
+  byId("appRoot").style.display = "";
+  byId("adminEmailShow").textContent = sbUserEmail || "";
+  renderAll();
+  sbLoadAll().then(function(){ renderAll(); });
+  startOrderPolling();
+}
+function doLogout(){
+  if(sb){ try{ sb.auth.signOut(); }catch(e){} }
+  sbAuthed = false; sbUserEmail = "";
+  stopOrderPolling();
+  showLogin();
+}
+function togglePanelTheme(){
+  var cur = document.documentElement.getAttribute("data-theme") || "light";
+  var next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try{ localStorage.setItem(LS_PANEL_THEME, next); }catch(e){}
+}
+function sbErrMsg(e){ return (e && e.message) ? e.message : "Supabase se connect nahi ho raha."; }
+function sbAllowlisted(email){
+  return sb.from("hs_admins").select("email").eq("email", email).maybeSingle().then(function(res){
+    if(res.error) throw res.error;
+    return !!res.data;
+  });
+}
+function sbAfterAuth(email){
+  sbUserEmail = email;
+  return sbAllowlisted(email).then(function(ok){
+    if(!ok){
+      return sb.auth.signOut().then(function(){
+        sbAuthed = false; sbUserEmail = "";
+        loginErr.hidden = false; loginErr.textContent = "Ye Gmail admin list mein nahi hai. Dukaan wali Gmail (hslaptopshop806@gmail.com) ya rao423537@gmail.com se login karein.";
+        showLogin();
+        return false;
+      });
+    }
+    sbAuthed = true;
+    showApp();
+    return true;
+  }).catch(function(e){
+    loginErr.hidden = false; loginErr.textContent = sbErrMsg(e);
+    showLogin();
+    return false;
+  });
+}
+function saveStateLocal(){ try{ localStorage.setItem(LS_STATE, JSON.stringify(state)); }catch(e){} }
+function saveState(){ saveStateLocal(); scheduleSbSync(); }
+function scheduleSbSync(){
+  if(!sb || !sbAuthed) return;
+  if(sbSyncTimer) clearTimeout(sbSyncTimer);
+  sbSyncTimer = setTimeout(sbSync, 1500);
+}
+
+/* ---------- Supabase data layer ---------- */
+var SB_STATUS_TO_ADMIN = { Pending:"new", Confirmed:"confirmed", Delivered:"delivered", Cancelled:"cancelled" };
+var ADMIN_STATUS_TO_SB = { new:"Pending", confirmed:"Confirmed", delivered:"Delivered", cancelled:"Cancelled" };
+function sbRowToLaptop(r){
+  return { slug:r.slug, brand:r.brand, name:r.name, specs:r.specs, cat:r.cat, featured:!!r.featured,
+    img:(r.img || ("assets/laptops/" + r.slug + ".jpg")),
+    price:(r.price == null ? null : Number(r.price)),
+    inStock:(r.in_stock !== false), stockQty:(r.stock_qty == null ? 5 : r.stock_qty) };
+}
+function sbRowToOrder(r){
+  var d = r.created_at ? new Date(r.created_at) : new Date();
+  return { id:r.id, name:r.customer_name || "", phone:r.mobile || "", address:r.address || "",
+    city:r.city || "", slug:r.laptop_slug || "", qty:(r.qty || 1),
+    status:(SB_STATUS_TO_ADMIN[r.status] || "new"),
+    date:d.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" }),
+    payment:r.payment || "", note:r.note || "",
+    total:(r.total == null ? null : Number(r.total)) };
+}
+function sbCatalogRows(){
+  return {
+    laps: state.laptops.map(function(l){ return { slug:l.slug, brand:l.brand, name:l.name, specs:l.specs, cat:l.cat,
+      featured:!!l.featured, img:(l.img || ("assets/laptops/" + l.slug + ".jpg")),
+      price:(l.price || null), in_stock:(l.inStock !== false), stock_qty:(l.stockQty || 5), sort:0 }; }),
+    brands: state.brands.map(function(b,i){ return { name:b, sort:i }; }),
+    cats: state.categories.map(function(c,i){ return { name:c, sort:i }; }),
+    camps: state.campaigns.map(function(c){ return { id:c.id, name:c.name, off:c.off, code:c.code,
+      description:(c.desc || ""), active:!!c.active }; }),
+    coups: state.coupons.map(function(c){ return { code:c.code, off:c.off }; })
+  };
+}
+function sbSeed(){
+  if(!sb) return Promise.resolve(false);
+  var rows = sbCatalogRows();
+  return Promise.all([
+    sb.from("hs_laptops").upsert(rows.laps, { onConflict:"slug" }),
+    sb.from("hs_brands").upsert(rows.brands, { onConflict:"name" }),
+    sb.from("hs_categories").upsert(rows.cats, { onConflict:"name" }),
+    sb.from("hs_campaigns").upsert(rows.camps, { onConflict:"id" }),
+    sb.from("hs_coupons").upsert(rows.coups, { onConflict:"code" }),
+    sb.from("hs_settings").upsert({ id:1, whatsapp:state.wa, whatsapp_display:state.waDisplay,
+      theme_accent:state.theme.accent, theme_site_mode:state.theme.siteMode,
+      hero:state.hero, updated_at:new Date().toISOString() })
+  ]).then(function(results){
+    var bad = results.filter(function(r){ return r.error; });
+    if(bad.length){ toast("Supabase mein data save nahi hua: " + sbErrMsg(bad[0].error)); return false; }
+    return true;
+  }).catch(function(e){ toast("Supabase mein data save nahi hua: " + sbErrMsg(e)); return false; });
+}
+function sbLoadAllOnce(){
+  if(!sb || !sbAuthed) return Promise.resolve(false);
+  return Promise.all([
+    sb.from("hs_settings").select("*").eq("id", 1).maybeSingle(),
+    sb.from("hs_brands").select("*").order("sort"),
+    sb.from("hs_categories").select("*").order("sort"),
+    sb.from("hs_laptops").select("*").order("name"),
+    sb.from("hs_campaigns").select("*"),
+    sb.from("hs_coupons").select("*")
+  ]).then(function(res){
+    var settings = res[0], brands = res[1], cats = res[2], laps = res[3], camps = res[4], coups = res[5];
+    var err = settings.error || brands.error || cats.error || laps.error || camps.error || coups.error;
+    if(err){ toast("Supabase se data load nahi hua: " + sbErrMsg(err)); return false; }
+    if(!laps.data || !laps.data.length) return "empty";
+    state.laptops = laps.data.map(sbRowToLaptop);
+    state.brands = (brands.data || []).map(function(b){ return b.name; });
+    state.categories = (cats.data || []).map(function(c){ return c.name; });
+    state.campaigns = (camps.data || []).map(function(c){ return { id:c.id, name:c.name, off:c.off, code:c.code, desc:(c.description || ""), active:!!c.active }; });
+    state.coupons = (coups.data || []).map(function(c){ return { code:c.code, off:c.off }; });
+    if(settings.data){
+      state.wa = settings.data.whatsapp || state.wa;
+      state.waDisplay = settings.data.whatsapp_display || state.waDisplay;
+      state.theme = { accent:(settings.data.theme_accent || "blue"), siteMode:(settings.data.theme_site_mode || "light") };
+      if(settings.data.hero) state.hero = settings.data.hero;
+    }
+    saveStateLocal();
+    sbLoadOrders();
+    return true;
+  }).catch(function(e){ toast("Supabase se data load nahi hua: " + sbErrMsg(e)); return false; });
+}
+function sbLoadAll(){
+  return sbLoadAllOnce().then(function(r){
+    if(r === "empty"){
+      return sbSeed().then(function(ok){ if(!ok) return false; return sbLoadAllOnce(); });
+    }
+    return r;
+  });
+}
+function sbSync(){
+  if(!sb || !sbAuthed) return;
+  var rows = sbCatalogRows();
+  Promise.all([
+    sb.from("hs_settings").upsert({ id:1, whatsapp:state.wa, whatsapp_display:state.waDisplay,
+      theme_accent:state.theme.accent, theme_site_mode:state.theme.siteMode,
+      hero:state.hero, updated_at:new Date().toISOString() }),
+    sb.from("hs_laptops").upsert(rows.laps, { onConflict:"slug" }),
+    sb.from("hs_brands").upsert(rows.brands, { onConflict:"name" }),
+    sb.from("hs_categories").upsert(rows.cats, { onConflict:"name" }),
+    sb.from("hs_campaigns").upsert(rows.camps, { onConflict:"id" }),
+    sb.from("hs_coupons").upsert(rows.coups, { onConflict:"code" })
+  ]).then(function(){
+    return Promise.all([
+      sb.from("hs_laptops").select("slug"),
+      sb.from("hs_brands").select("name"),
+      sb.from("hs_categories").select("name"),
+      sb.from("hs_campaigns").select("id"),
+      sb.from("hs_coupons").select("code")
+    ]);
+  }).then(function(res){
+    var dels = [];
+    function missing(list, have, key){
+      return (list.data || []).map(function(r){ return r[key]; }).filter(function(v){ return have.indexOf(v) < 0; });
+    }
+    var goneL = missing(res[0], rows.laps.map(function(l){ return l.slug; }), "slug");
+    var goneB = missing(res[1], rows.brands.map(function(b){ return b.name; }), "name");
+    var goneC = missing(res[2], rows.cats.map(function(c){ return c.name; }), "name");
+    var goneCamp = missing(res[3], rows.camps.map(function(c){ return c.id; }), "id");
+    var goneCoup = missing(res[4], rows.coups.map(function(c){ return c.code; }), "code");
+    if(goneL.length) dels.push(sb.from("hs_laptops").delete().in("slug", goneL));
+    if(goneB.length) dels.push(sb.from("hs_brands").delete().in("name", goneB));
+    if(goneC.length) dels.push(sb.from("hs_categories").delete().in("name", goneC));
+    if(goneCamp.length) dels.push(sb.from("hs_campaigns").delete().in("id", goneCamp));
+    if(goneCoup.length) dels.push(sb.from("hs_coupons").delete().in("code", goneCoup));
+    return Promise.all(dels);
+  }).catch(function(){ /* sync dobara try hoga agle save par */ });
+}
+function sbLoadOrders(){
+  if(!sb || !sbAuthed) return Promise.resolve();
+  return sb.from("hs_orders").select("*").order("created_at", { ascending:false }).then(function(res){
+    if(res.error) return;
+    state.orders = (res.data || []).map(sbRowToOrder);
+    renderOrders(); renderDashboard();
+  }).catch(function(){});
+}
+function startOrderPolling(){ stopOrderPolling(); sbOrderTimer = setInterval(function(){ if(!document.hidden) sbLoadOrders(); }, 30000); }
+function stopOrderPolling(){ if(sbOrderTimer){ clearInterval(sbOrderTimer); sbOrderTimer = null; } }
+function sbOrderStatus(o){
+  if(!sb || !sbAuthed) return;
+  sb.from("hs_orders").update({ status:(ADMIN_STATUS_TO_SB[o.status] || "Pending") }).eq("id", o.id).then(function(){}, function(){});
+}
+function sbOrderDelete(id){
+  if(!sb || !sbAuthed) return;
+  sb.from("hs_orders").delete().eq("id", id).then(function(){}, function(){});
+}
+function sbInsertOrderFromForm(vals, fallback){
+  if(!sb || !sbAuthed){ fallback(); return; }
+  var l = lapBySlug(vals.slug);
+  var row = { customer_name:vals.name, mobile:vals.phone, city:vals.city, address:vals.address,
+    payment:"Cash on Delivery", note:"", laptop_slug:vals.slug, laptop_name:(l ? l.name : vals.slug),
+    qty:vals.qty, total:((l && l.price) ? l.price * vals.qty : null),
+    status:(ADMIN_STATUS_TO_SB[vals.status] || "Pending") };
+  sb.from("hs_orders").insert(row).select().single().then(function(res){
+    if(res.error){ fallback(); toast("Order Supabase mein save nahi hua — sirf is browser mein darj hai"); return; }
+    state.orders.unshift(sbRowToOrder(res.data));
+    toast("Order darj ho gaya");
+    closeModal(byId("orderModal"));
+    renderOrders(); renderDashboard();
+  }).catch(function(){ fallback(); });
+}
+
+function byId(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtRs(n){ return "Rs " + Number(n).toLocaleString("en-PK"); }
+function toast(msg){
+  try{ saveState(); }catch(e){}
+  var t = byId("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ================= STATE — HS Laptop ki asal catalogue se shuru ================= */
+var state = {
+  wa: "923020711806",
+  waDisplay: "0302 0711806",
+  theme: { accent:"blue", siteMode:"light" },
+  hero: {
+    laptop: "dell-xps-13",
+    eyebrow: "Premium Laptop Store",
+    title: "Your Next Laptop. Delivered.",
+    sub: "Genuine laptops, nationwide delivery aur cash on delivery — order sirf ek WhatsApp message ki doori par.",
+    rotateSec: 5
+  },
+  brands: ["HP","Dell","Lenovo","Apple","ASUS","Acer","MSI"],
+  categories: ["Everyday","Gaming","Business","Premium","2-in-1"],
+  campaigns: [
+    { id:"azadi", name:"Azadi Offer", off:14, code:"AZADI14", desc:"Pakistan Day / Azadi season ki khaas peshkash — har laptop par discount.", active:false },
+    { id:"sale11", name:"11.11 Sale", off:11, code:"SALE11", desc:"11 November ka bara sale event — saal ki sab se bari bachhat.", active:false },
+    { id:"sale12", name:"12.12 Sale", off:12, code:"SALE12", desc:"12 December ki sale — saal ke aakhir ki behtareen deals.", active:true }
+  ],
+  coupons: [ { code:"WELCOME5", off:5 } ],
+  laptops: [],
+  orders: []
+};
+
+var RAW = [
+  ["hp-pavilion-15","HP","HP Pavilion 15","15.6″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD","Everyday",0,1],
+  ["hp-victus-15","HP","HP Victus 15","15.6″ FHD 144Hz • Intel Core i5 • RTX 4050 • 16GB RAM • 512GB SSD","Gaming",0,0],
+  ["hp-omen-16","HP","HP Omen 16","16.1″ FHD 165Hz • Intel Core i7 • RTX 4060 • 16GB RAM • 1TB SSD","Gaming",1,0],
+  ["hp-elitebook-840","HP","HP EliteBook 840 G10","14″ FHD • Intel Core i7 • 16GB RAM • 512GB SSD","Business",0,0],
+  ["hp-probook-450","HP","HP ProBook 450 G10","15.6″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD","Business",0,0],
+  ["hp-envy-x360","HP","HP Envy x360 14","14″ Touch 2-in-1 • Intel Core i7 • 16GB RAM • 512GB SSD","2-in-1",0,0],
+  ["dell-xps-13","Dell","Dell XPS 13","13.4″ FHD+ • Intel Core i7 • 16GB RAM • 512GB SSD","Premium",1,0],
+  ["dell-xps-15","Dell","Dell XPS 15","15.6″ FHD+ • Intel Core i7 • RTX 4050 • 16GB RAM • 512GB SSD","Premium",0,0],
+  ["dell-inspiron-14","Dell","Dell Inspiron 14","14″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD","Everyday",0,0],
+  ["dell-inspiron-15","Dell","Dell Inspiron 15","15.6″ FHD • Intel Core i5 • 8GB RAM • 512GB SSD","Everyday",0,0],
+  ["dell-latitude-5440","Dell","Dell Latitude 5440","14″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD","Business",0,0],
+  ["dell-g15","Dell","Dell G15 5530","15.6″ FHD 120Hz • Intel Core i5 • RTX 4050 • 16GB RAM • 512GB SSD","Gaming",0,0],
+  ["lenovo-ideapad-slim-3","Lenovo","Lenovo IdeaPad Slim 3","15.6″ FHD • Intel Core i5 • 8GB RAM • 512GB SSD","Everyday",0,0],
+  ["lenovo-ideapad-slim-5","Lenovo","Lenovo IdeaPad Slim 5","14″ WUXGA • Intel Core i5 • 16GB RAM • 512GB SSD","Everyday",0,0],
+  ["lenovo-legion-5","Lenovo","Lenovo Legion 5","15.6″ WQHD 165Hz • Ryzen 7 • RTX 4060 • 16GB RAM • 512GB SSD","Gaming",1,0],
+  ["lenovo-thinkpad-t14","Lenovo","Lenovo ThinkPad T14","14″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD","Business",0,0],
+  ["lenovo-thinkpad-x1-carbon","Lenovo","Lenovo ThinkPad X1 Carbon","14″ WUXGA • Intel Core i7 • 16GB RAM • 512GB SSD","Business",0,0],
+  ["lenovo-yoga-slim-7","Lenovo","Lenovo Yoga Slim 7","14.5″ OLED • Intel Core Ultra 7 • 16GB RAM • 512GB SSD","Premium",0,0],
+  ["apple-macbook-air-m1","Apple","MacBook Air M1","13.3″ Retina • Apple M1 • 8GB RAM • 256GB SSD","Premium",0,0],
+  ["apple-macbook-air-m2","Apple","MacBook Air M2","13.6″ Liquid Retina • Apple M2 • 8GB RAM • 256GB SSD","Premium",0,0],
+  ["apple-macbook-air-m3","Apple","MacBook Air M3","13.6″ Liquid Retina • Apple M3 • 8GB RAM • 256GB SSD","Premium",0,0],
+  ["apple-macbook-pro-14","Apple","MacBook Pro 14 M3","14.2″ Liquid Retina XDR • Apple M3 • 8GB RAM • 512GB SSD","Premium",1,0],
+  ["apple-macbook-pro-16","Apple","MacBook Pro 16 M3 Pro","16.2″ Liquid Retina XDR • Apple M3 Pro • 18GB RAM • 512GB SSD","Premium",0,0],
+  ["apple-macbook-pro-13","Apple","MacBook Pro 13 M2","13.3″ Retina • Apple M2 • 8GB RAM • 256GB SSD","Premium",0,0],
+  ["asus-vivobook-15","ASUS","ASUS VivoBook 15","15.6″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD","Everyday",0,0],
+  ["asus-vivobook-s14","ASUS","ASUS VivoBook S 14","14″ OLED • Intel Core i5 • 16GB RAM • 512GB SSD","Everyday",0,0],
+  ["asus-zenbook-14","ASUS","ASUS ZenBook 14","14″ OLED • Intel Core i7 • 16GB RAM • 512GB SSD","Premium",0,0],
+  ["asus-rog-strix-g16","ASUS","ASUS ROG Strix G16","16″ FHD 165Hz • Intel Core i7 • RTX 4060 • 16GB RAM • 512GB SSD","Gaming",1,0],
+  ["asus-tuf-f15","ASUS","ASUS TUF Gaming F15","15.6″ FHD 144Hz • Intel Core i5 • RTX 4050 • 16GB RAM • 512GB SSD","Gaming",0,0],
+  ["asus-expertbook-b1","ASUS","ASUS ExpertBook B1","15.6″ FHD • Intel Core i5 • 8GB RAM • 512GB SSD","Business",0,0],
+  ["acer-aspire-5","Acer","Acer Aspire 5","15.6″ FHD • Intel Core i5 • 8GB RAM • 512GB SSD","Everyday",0,0],
+  ["acer-aspire-7","Acer","Acer Aspire 7","15.6″ FHD • Intel Core i5 • RTX 3050 • 16GB RAM • 512GB SSD","Gaming",0,0],
+  ["acer-swift-3","Acer","Acer Swift 3","14″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD","Everyday",0,0],
+  ["acer-nitro-5","Acer","Acer Nitro 5","15.6″ FHD 144Hz • Intel Core i5 • RTX 4050 • 16GB RAM • 512GB SSD","Gaming",0,0],
+  ["acer-predator-helios-300","Acer","Acer Predator Helios 300","15.6″ QHD 165Hz • Intel Core i7 • RTX 3060 • 16GB RAM • 512GB SSD","Gaming",0,0],
+  ["acer-extensa-15","Acer","Acer Extensa 15","15.6″ FHD • Intel Core i3 • 8GB RAM • 256GB SSD","Everyday",0,0],
+  ["msi-modern-14","MSI","MSI Modern 14","14″ FHD • Intel Core i5 • 16GB RAM • 512GB SSD","Everyday",0,0],
+  ["msi-katana-15","MSI","MSI Katana 15","15.6″ FHD 144Hz • Intel Core i7 • RTX 4050 • 16GB RAM • 512GB SSD","Gaming",0,0],
+  ["msi-gf63-thin","MSI","MSI GF63 Thin","15.6″ FHD • Intel Core i5 • RTX 3050 • 8GB RAM • 512GB SSD","Gaming",0,0],
+  ["msi-stealth-16","MSI","MSI Stealth 16 Studio","16″ QHD+ 240Hz • Intel Core i7 • RTX 4070 • 16GB RAM • 1TB SSD","Gaming",1,0],
+  ["msi-prestige-14","MSI","MSI Prestige 14","14″ FHD+ • Intel Core i7 • 16GB RAM • 512GB SSD","Business",0,0],
+  ["msi-cyborg-15","MSI","MSI Cyborg 15","15.6″ FHD 144Hz • Intel Core i5 • RTX 4050 • 8GB RAM • 512GB SSD","Gaming",0,0]
+];
+state.laptops = RAW.map(function(r){
+  return { slug:r[0], brand:r[1], name:r[2], specs:r[3], cat:r[4], featured:!!r[5],
+           img:"assets/laptops/" + r[0] + ".jpg", price:null, inStock:true, stockQty:5 };
+});
+/* Pehle save ki hui tabdeelian (laptops, prices, orders, theme...) wapas lao */
+try{
+  var _saved = JSON.parse(localStorage.getItem(LS_STATE) || "null");
+  if(_saved){
+    if(typeof _saved.wa === "string") state.wa = _saved.wa;
+    if(typeof _saved.waDisplay === "string") state.waDisplay = _saved.waDisplay;
+    if(_saved.theme){ if(_saved.theme.accent) state.theme.accent = _saved.theme.accent; if(_saved.theme.siteMode) state.theme.siteMode = _saved.theme.siteMode; }
+    if(_saved.hero) for(var _k in _saved.hero) state.hero[_k] = _saved.hero[_k];
+    if(Array.isArray(_saved.brands) && _saved.brands.length) state.brands = _saved.brands;
+    if(Array.isArray(_saved.categories) && _saved.categories.length) state.categories = _saved.categories;
+    if(Array.isArray(_saved.campaigns) && _saved.campaigns.length) state.campaigns = _saved.campaigns;
+    if(Array.isArray(_saved.coupons)) state.coupons = _saved.coupons;
+    if(Array.isArray(_saved.laptops) && _saved.laptops.length) state.laptops = _saved.laptops;
+    if(Array.isArray(_saved.orders)) state.orders = _saved.orders;
+  }
+}catch(e){}
+
+function lapBySlug(s){ for(var i=0;i<state.laptops.length;i++) if(state.laptops[i].slug===s) return state.laptops[i]; return null; }
+var STATUS = { new:"Naya", confirmed:"Confirm", delivered:"Delivered", cancelled:"Cancelled" };
+
+/* ================= NAV ================= */
+var navBtns = document.querySelectorAll(".navbtn[data-view]");
+navBtns.forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+});
+function showView(v){
+  navBtns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-view")===v); });
+  document.querySelectorAll(".view").forEach(function(s){ s.hidden = s.id !== "view-" + v; });
+  window.scrollTo({ top:0 });
+  renderAll();
+}
+
+/* ================= THEME (panel) ================= */
+byId("themeToggle").addEventListener("click", function(){
+  var cur = document.documentElement.getAttribute("data-theme");
+  var isDark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+  try{ localStorage.setItem(LS_PANEL_THEME, isDark ? "light" : "dark"); }catch(e){}
+  toast(isDark ? "Light mode on ho gaya" : "Dark mode on ho gaya");
+});
+
+/* ================= DASHBOARD ================= */
+function orderCounts(){
+  var c = { total:state.orders.length, new:0, confirmed:0, delivered:0, cancelled:0 };
+  state.orders.forEach(function(o){ c[o.status] = (c[o.status]||0) + 1; });
+  return c;
+}
+function renderDashboard(){
+  var oc = orderCounts();
+  var inStock = state.laptops.filter(function(l){ return l.inStock; }).length;
+  var priced = state.laptops.filter(function(l){ return l.price; }).length;
+  var live = state.campaigns.filter(function(c){ return c.active; })[0];
+  byId("statGrid").innerHTML =
+    statCard("Kul Orders", oc.total, oc.new + " naye intezar mein") +
+    statCard("Naye Orders", oc.new, "Confirm karna baqi") +
+    statCard("Delivered", oc.delivered, "Mukammal orders") +
+    statCard("Kul Laptops", state.laptops.length, inStock + " available · " + (state.laptops.length - inStock) + " khatam") +
+    statCard("Price Set", priced + " / " + state.laptops.length, "Baaki WhatsApp par confirm") +
+    statCard("Selected Sale (Panel)", live ? live.name : "Koi nahi", live ? live.off + "% OFF · code " + live.code + " · website par live lagegi" : "Sales page se on karein", true);
+
+  /* best seller */
+  var tally = {};
+  state.orders.forEach(function(o){
+    if(o.status === "delivered" || o.status === "confirmed") tally[o.slug] = (tally[o.slug]||0) + (o.qty||1);
+  });
+  var keys = Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; });
+  var bs = byId("bestSeller");
+  if(!keys.length){
+    bs.innerHTML = '<div class="empty" style="padding:16px 6px"><div class="big">Abhi koi sale record nahi</div>Orders add hote jayenge to sab se zyada bikne wala laptop yahan khud nazar aayega.</div>';
+  } else {
+    var max = tally[keys[0]];
+    bs.innerHTML = keys.slice(0,5).map(function(k){
+      var l = lapBySlug(k);
+      var pct = Math.round(tally[k] / max * 100);
+      return '<div class="bar-row"><span class="bl">' + esc(l ? l.name : k) + '</span>' +
+        '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span>' +
+        '<span class="bv">' + tally[k] + ' pc</span></div>';
+    }).join("");
+  }
+  /* recent orders */
+  var ro = byId("recentOrders");
+  if(!state.orders.length){
+    ro.innerHTML = '<div class="empty" style="padding:16px 6px"><div class="big">Abhi koi order nahi aaya</div>WhatsApp par pehla order aaye to “+ Naya Order Likhein” se yahan darj kar dein.</div>';
+  } else {
+    ro.innerHTML = state.orders.slice(-4).reverse().map(function(o){
+      var l = lapBySlug(o.slug);
+      return '<div class="bar-row"><span class="bl">' + esc(o.name) + ' — ' + esc(l ? l.name : o.slug) + '</span>' +
+        '<span class="badge ' + o.status + '">' + STATUS[o.status] + '</span></div>';
+    }).join("");
+  }
+  var pill = byId("newOrderPill");
+  pill.hidden = oc.new === 0; pill.textContent = oc.new;
+}
+function statCard(k, v, d, small){
+  return '<div class="card stat"><div class="k">' + esc(k) + '</div><div class="v"' + (small ? ' style="font-size:21px;line-height:1.25;padding-top:5px"' : '') + '>' + esc(v) + '</div><div class="d">' + esc(d) + '</div></div>';
+}
+
+/* ================= LAPTOPS ================= */
+function renderBrandFilter(){
+  var sel = byId("lapBrandFilter");
+  var cur = sel.value;
+  sel.innerHTML = '<option value="all">Sab Brands</option>' + state.brands.map(function(b){
+    return '<option value="' + esc(b) + '">' + esc(b) + '</option>';
+  }).join("");
+  if(cur && (cur === "all" || state.brands.indexOf(cur) >= 0)) sel.value = cur;
+}
+function renderLaptops(){
+  var q = byId("lapSearch").value.trim().toLowerCase();
+  var bf = byId("lapBrandFilter").value;
+  var sf = byId("lapStockFilter").value;
+  var list = state.laptops.filter(function(l){
+    if(bf !== "all" && l.brand !== bf) return false;
+    if(sf === "in" && !l.inStock) return false;
+    if(sf === "out" && l.inStock) return false;
+    if(q && (l.name + " " + l.specs).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  var el = byId("laptopList");
+  if(!list.length){
+    el.innerHTML = '<div class="empty"><div class="big">Koi laptop nahi mila</div>Search ya filter badal kar dekhein, ya naya laptop add karein.</div>';
+  } else {
+    el.innerHTML = list.map(function(l){
+      return '<div class="lrow">' +
+        '<img class="thumb" src="' + esc(l.img) + '" alt="' + esc(l.name) + ' ki photo" loading="lazy" onerror="this.style.visibility=\'hidden\'" />' +
+        '<div class="info"><div class="nm">' + esc(l.name) + (l.featured ? ' <span class="chip cat">Featured</span>' : '') + '</div>' +
+        '<div class="meta">' + esc(l.brand) + ' · ' + esc(l.cat) + ' · ' + esc(l.specs) + '</div>' +
+        '<div style="margin-top:4px"><span class="badge ' + (l.inStock ? "instock" : "outstock") + '">' + (l.inStock ? "Available" : "Out of Stock") + '</span>' +
+        ' <span class="chip">Stock: ' + l.stockQty + ' pc</span></div></div>' +
+        '<div class="rowacts">' +
+          '<div class="field price-inp"><label>Price (Rs)</label><input type="number" min="0" step="1" data-price="' + esc(l.slug) + '" value="' + (l.price || "") + '" placeholder="WhatsApp par" /></div>' +
+          '<label class="switch" title="Stock on/off"><input type="checkbox" data-stock="' + esc(l.slug) + '"' + (l.inStock ? " checked" : "") + ' /><span class="tr"></span></label>' +
+          '<button class="btn small" data-edit="' + esc(l.slug) + '">Edit</button>' +
+        '</div></div>';
+    }).join("");
+  }
+  byId("laptopCount").textContent = list.length + " laptop dikh rahe hain · kul " + state.laptops.length;
+
+  el.querySelectorAll("[data-price]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var l = lapBySlug(inp.getAttribute("data-price"));
+      var v = parseInt(inp.value, 10);
+      l.price = (!isNaN(v) && v > 0) ? v : null;
+      toast(l.name + " ki price " + (l.price ? fmtRs(l.price) + " set ho gayi" : "hat gayi — ab WhatsApp par confirm hogi"));
+      renderDashboard();
+    });
+  });
+  el.querySelectorAll("[data-stock]").forEach(function(sw){
+    sw.addEventListener("change", function(){
+      var l = lapBySlug(sw.getAttribute("data-stock"));
+      l.inStock = sw.checked;
+      if(!l.inStock && l.stockQty > 0){ /* qty rehne dein, sirf availability off */ }
+      toast(l.name + (l.inStock ? " — stock ON (available)" : " — stock OFF (khatam)"));
+      renderLaptops(); renderDashboard();
+    });
+  });
+  el.querySelectorAll("[data-edit]").forEach(function(b){
+    b.addEventListener("click", function(){ openLaptopModal(b.getAttribute("data-edit")); });
+  });
+}
+byId("lapSearch").addEventListener("input", renderLaptops);
+byId("lapBrandFilter").addEventListener("change", renderLaptops);
+byId("lapStockFilter").addEventListener("change", renderLaptops);
+
+/* ---- laptop modal ---- */
+var editingSlug = null, pendingPhoto = null;
+function fillSelect(sel, items, val){
+  sel.innerHTML = items.map(function(i){ return '<option value="' + esc(i) + '"' + (i === val ? " selected" : "") + '>' + esc(i) + '</option>'; }).join("");
+}
+function openLaptopModal(slug){
+  editingSlug = slug || null; pendingPhoto = null;
+  byId("laptopForm").reset();
+  byId("lfPhotoFile").value = "";
+  fillSelect(byId("lfBrand"), state.brands, state.brands[0]);
+  fillSelect(byId("lfCat"), state.categories, state.categories[0]);
+  var del = byId("lfDelete");
+  if(slug){
+    var l = lapBySlug(slug);
+    byId("lapModalTitle").textContent = "Laptop Edit Karein";
+    byId("lfName").value = l.name;
+    fillSelect(byId("lfBrand"), state.brands, l.brand);
+    fillSelect(byId("lfCat"), state.categories, l.cat);
+    byId("lfSpecs").value = l.specs;
+    byId("lfPrice").value = l.price || "";
+    byId("lfStockQty").value = l.stockQty;
+    byId("lfInStock").checked = l.inStock;
+    byId("lfFeatured").checked = l.featured;
+    byId("lfPhotoPrev").src = l.img;
+    del.hidden = false;
+  } else {
+    byId("lapModalTitle").textContent = "Naya Laptop Add Karein";
+    byId("lfStockQty").value = 1;
+    byId("lfInStock").checked = true;
+    byId("lfPhotoPrev").removeAttribute("src");
+    del.hidden = true;
+  }
+  byId("laptopModal").classList.add("open");
+}
+byId("lfPhotoFile").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ pendingPhoto = r.result; byId("lfPhotoPrev").src = pendingPhoto; };
+  r.readAsDataURL(f);
+});
+byId("addLaptopBtn").addEventListener("click", function(){ openLaptopModal(null); });
+byId("laptopForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = byId("lfName").value.trim();
+  if(!name) return;
+  var price = parseInt(byId("lfPrice").value, 10);
+  var data = {
+    name: name,
+    brand: byId("lfBrand").value,
+    cat: byId("lfCat").value,
+    specs: byId("lfSpecs").value.trim(),
+    price: (!isNaN(price) && price > 0) ? price : null,
+    stockQty: Math.max(0, parseInt(byId("lfStockQty").value, 10) || 0),
+    inStock: byId("lfInStock").checked,
+    featured: byId("lfFeatured").checked
+  };
+  if(editingSlug){
+    var l = lapBySlug(editingSlug);
+    for(var k in data) l[k] = data[k];
+    if(pendingPhoto) l.img = pendingPhoto;
+    toast(name + " update ho gaya");
+  } else {
+    var slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || ("laptop-" + Date.now());
+    var base = slug, n = 2;
+    while(lapBySlug(slug)){ slug = base + "-" + n; n++; }
+    data.slug = slug;
+    data.img = pendingPhoto || "";
+    state.laptops.unshift(data);
+    toast(name + " add ho gaya");
+  }
+  closeModal(byId("laptopModal"));
+  renderLaptops(); renderDashboard(); renderHero();
+  saveState();
+});
+byId("lfDelete").addEventListener("click", function(){
+  if(!editingSlug) return;
+  var l = lapBySlug(editingSlug);
+  state.laptops = state.laptops.filter(function(x){ return x.slug !== editingSlug; });
+  state.orders = state.orders.filter(function(o){ return o.slug !== editingSlug; });
+  if(state.hero.laptop === editingSlug && state.laptops.length) state.hero.laptop = state.laptops[0].slug;
+  toast(l.name + " delete ho gaya");
+  closeModal(byId("laptopModal"));
+  renderAll();
+});
+
+/* ================= ORDERS ================= */
+function waLink(phone, text){
+  var d = String(phone || "").replace(/\D/g, "");
+  if(d.indexOf("0") === 0) d = "92" + d.slice(1);
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(text);
+}
+function renderOrders(){
+  var f = byId("ordFilter").value;
+  var q = byId("ordSearch").value.trim().toLowerCase();
+  var list = state.orders.filter(function(o){
+    if(f !== "all" && o.status !== f) return false;
+    if(q && (o.name + " " + o.phone).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }).slice().reverse();
+  var el = byId("orderList");
+  if(!list.length){
+    el.innerHTML = '<div class="empty"><div class="big">' + (state.orders.length ? "Is filter mein koi order nahi" : "Abhi koi order nahi aaya") + '</div>' +
+      (state.orders.length ? "Doosri halat (status) chunein ya search badlein." : "Website se order aaye to yahan khud nazar aayega. WhatsApp par aaya order “+ Order Add Karein” se yahan darj kar dein.") + '</div>';
+    return;
+  }
+  el.innerHTML = list.map(function(o){
+    var l = lapBySlug(o.slug);
+    var msg = "Assalam-o-Alaikum " + o.name + "! HS Laptop se aap ke order (" + (l ? l.name : o.slug) + ") ke baray mein message hai.";
+    return '<div class="orow">' +
+      '<div class="ohead"><span class="oname">' + esc(o.name) + '</span>' +
+      '<span class="badge ' + o.status + '">' + STATUS[o.status] + '</span>' +
+      '<span class="chip">' + esc(o.date) + '</span></div>' +
+      '<div class="odetails">' +
+        '<span><strong>Laptop:</strong> ' + esc(l ? l.name : o.slug) + ' · Qty: ' + o.qty + (l && l.price ? ' · ' + fmtRs(l.price * o.qty) : '') + '</span>' +
+        '<span><strong>Number:</strong> ' + esc(o.phone) + '</span>' +
+        '<span><strong>Address:</strong> ' + esc(o.address) + (o.city ? " — " + esc(o.city) : "") + '</span>' +
+      '</div>' +
+      '<div class="oacts">' +
+        '<label style="font-size:12.5px;font-weight:800;color:var(--ink-2)">Halat badlein:</label>' +
+        '<select class="status" data-ostatus="' + o.id + '">' +
+          Object.keys(STATUS).map(function(s){ return '<option value="' + s + '"' + (s === o.status ? " selected" : "") + '>' + STATUS[s] + '</option>'; }).join("") +
+        '</select>' +
+        '<a class="btn small wa" href="' + waLink(o.phone, msg) + '" target="_blank" rel="noopener">Customer ko WhatsApp</a>' +
+        '<button class="btn small danger" data-odel="' + o.id + '">Delete</button>' +
+      '</div></div>';
+  }).join("");
+  el.querySelectorAll("[data-ostatus]").forEach(function(sel){
+    sel.addEventListener("change", function(){
+      var o = state.orders.filter(function(x){ return x.id === sel.getAttribute("data-ostatus"); })[0];
+      if(o){ o.status = sel.value; sbOrderStatus(o); toast(o.name + " ka order ab “" + STATUS[o.status] + "” hai"); renderOrders(); renderDashboard(); }
+    });
+  });
+  el.querySelectorAll("[data-odel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var delId = b.getAttribute("data-odel");
+      sbOrderDelete(delId);
+      state.orders = state.orders.filter(function(x){ return x.id !== delId; });
+      toast("Order delete ho gaya");
+      renderOrders(); renderDashboard();
+    });
+  });
+}
+byId("ordFilter").addEventListener("change", renderOrders);
+byId("ordSearch").addEventListener("input", renderOrders);
+
+var orderSeq = 0;
+function openOrderModal(){
+  byId("orderForm").reset();
+  byId("ofQty").value = 1;
+  fillSelect(byId("ofLaptop"), state.laptops.map(function(l){ return l.name; }), state.laptops.length ? state.laptops[0].name : "");
+  byId("ofLaptop").innerHTML = state.laptops.map(function(l){
+    return '<option value="' + esc(l.slug) + '">' + esc(l.name) + '</option>';
+  }).join("");
+  byId("orderModal").classList.add("open");
+}
+byId("addOrderBtn").addEventListener("click", openOrderModal);
+byId("dashAddOrder").addEventListener("click", openOrderModal);
+byId("orderForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var vals = {
+    name: byId("ofName").value.trim(),
+    phone: byId("ofPhone").value.trim(),
+    address: byId("ofAddress").value.trim(),
+    city: byId("ofCity").value.trim(),
+    slug: byId("ofLaptop").value,
+    qty: Math.max(1, parseInt(byId("ofQty").value, 10) || 1),
+    status: byId("ofStatus").value
+  };
+  var d = new Date();
+  var dateStr = d.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" });
+  var fallback = function(){
+    state.orders.push({
+      id: "ord-" + (++orderSeq) + "-" + Date.now(),
+      name: vals.name, phone: vals.phone, address: vals.address, city: vals.city,
+      slug: vals.slug, qty: vals.qty, status: vals.status, date: dateStr
+    });
+    toast("Order darj ho gaya");
+    closeModal(byId("orderModal"));
+    renderOrders(); renderDashboard();
+  };
+  sbInsertOrderFromForm(vals, fallback);
+});
+
+/* ================= BRANDS & CATEGORIES ================= */
+function renderCatalog(){
+  byId("brandChips").innerHTML = state.brands.map(function(b){
+    var n = state.laptops.filter(function(l){ return l.brand === b; }).length;
+    return '<span class="mgchip">' + esc(b) + ' <span class="cnt">' + n + ' laptops</span><button data-delbrand="' + esc(b) + '" aria-label="' + esc(b) + ' delete karein">×</button></span>';
+  }).join("") || '<span class="hint">Koi brand nahi</span>';
+  byId("catChips").innerHTML = state.categories.map(function(c){
+    var n = state.laptops.filter(function(l){ return l.cat === c; }).length;
+    return '<span class="mgchip">' + esc(c) + ' <span class="cnt">' + n + ' laptops</span><button data-delcat="' + esc(c) + '" aria-label="' + esc(c) + ' delete karein">×</button></span>';
+  }).join("") || '<span class="hint">Koi category nahi</span>';
+
+  byId("brandChips").querySelectorAll("[data-delbrand]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var name = b.getAttribute("data-delbrand");
+      if(state.laptops.some(function(l){ return l.brand === name; })){ toast("“" + name + "” ke laptops mojood hain — pehle wo hataein ya brand badlein"); return; }
+      state.brands = state.brands.filter(function(x){ return x !== name; });
+      toast("Brand “" + name + "” delete ho gaya");
+      renderCatalog(); renderBrandFilter(); renderLaptops();
+    });
+  });
+  byId("catChips").querySelectorAll("[data-delcat]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var name = b.getAttribute("data-delcat");
+      if(state.laptops.some(function(l){ return l.cat === name; })){ toast("“" + name + "” category mein laptops hain — pehle un ki category badlein"); return; }
+      state.categories = state.categories.filter(function(x){ return x !== name; });
+      toast("Category “" + name + "” delete ho gayi");
+      renderCatalog(); renderLaptops();
+    });
+  });
+}
+byId("addBrandBtn").addEventListener("click", function(){
+  var v = byId("newBrandInp").value.trim();
+  if(!v) return;
+  if(state.brands.some(function(b){ return b.toLowerCase() === v.toLowerCase(); })){ toast("Ye brand pehle se hai"); return; }
+  state.brands.push(v); byId("newBrandInp").value = "";
+  toast("Brand “" + v + "” add ho gaya");
+  renderCatalog(); renderBrandFilter();
+});
+byId("addCatBtn").addEventListener("click", function(){
+  var v = byId("newCatInp").value.trim();
+  if(!v) return;
+  if(state.categories.some(function(c){ return c.toLowerCase() === v.toLowerCase(); })){ toast("Ye category pehle se hai"); return; }
+  state.categories.push(v); byId("newCatInp").value = "";
+  toast("Category “" + v + "” add ho gayi");
+  renderCatalog();
+});
+
+/* ================= SALES & COUPONS ================= */
+function renderSales(){
+  byId("campaignList").innerHTML = state.campaigns.map(function(c){
+    return '<div class="srow">' +
+      '<div class="sinfo"><div class="sname">' + esc(c.name) + (c.active ? ' <span class="live-dot">ON — SELECTED</span>' : '') + '</div>' +
+      '<div class="sdesc">' + esc(c.desc) + '</div></div>' +
+      '<div class="sfields">' +
+        '<div class="field"><label>Discount %</label><input type="number" min="1" max="90" value="' + c.off + '" data-coff="' + c.id + '" style="width:96px" /></div>' +
+        '<div class="field"><label>Coupon Code</label><input type="text" value="' + esc(c.code) + '" data-ccode="' + c.id + '" style="width:130px" /></div>' +
+        '<label class="switch" title="Sale on/off — off karna hi sale khatam karna hai"><input type="checkbox" data-con="' + c.id + '"' + (c.active ? " checked" : "") + ' /><span class="tr"></span></label>' +
+        '<span style="font-weight:800;font-size:13px">' + (c.active ? "On hai (selected)" : "Off hai") + '</span>' +
+        (c.custom ? '<button class="btn small danger" data-delcampaign="' + c.id + '">Delete</button>' : '') +
+      '</div></div>';
+  }).join("");
+  byId("campaignList").querySelectorAll("[data-con]").forEach(function(sw){
+    sw.addEventListener("change", function(){
+      var id = sw.getAttribute("data-con");
+      state.campaigns.forEach(function(c){ c.active = (c.id === id) ? sw.checked : (sw.checked ? false : c.active); });
+      var c = state.campaigns.filter(function(x){ return x.id === id; })[0];
+      toast(c.name + (sw.checked ? " selected ho gayi — baaki sales off (website par export ke baad lagegi)" : " off ho gayi"));
+      renderSales(); renderDashboard();
+    });
+  });
+  byId("campaignList").querySelectorAll("[data-coff]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var c = state.campaigns.filter(function(x){ return x.id === inp.getAttribute("data-coff"); })[0];
+      var v = parseInt(inp.value, 10);
+      if(!isNaN(v) && v >= 1 && v <= 90){ c.off = v; toast(c.name + " ka discount " + v + "% ho gaya"); renderDashboard(); }
+    });
+  });
+  byId("campaignList").querySelectorAll("[data-ccode]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var c = state.campaigns.filter(function(x){ return x.id === inp.getAttribute("data-ccode"); })[0];
+      var v = inp.value.trim().toUpperCase().replace(/\s+/g, "");
+      if(v){ c.code = v; inp.value = v; toast(c.name + " ka coupon code ab " + v + " hai"); }
+    });
+  });
+  byId("couponList").innerHTML = state.coupons.map(function(cp){
+    return '<div class="srow" style="padding:10px 0">' +
+      '<div class="sinfo"><div class="sname" style="font-size:15px">' + esc(cp.code) + '</div>' +
+      '<div class="sdesc">Cart mein ye code lagane par discount milega</div></div>' +
+      '<div class="sfields">' +
+        '<div class="field"><label>Discount %</label><input type="number" min="1" max="90" value="' + cp.off + '" data-coupon-off="' + esc(cp.code) + '" style="width:96px" /></div>' +
+        '<button class="btn small danger" data-delcoupon="' + esc(cp.code) + '">Delete</button>' +
+      '</div></div>';
+  }).join("") || '<p class="hint">Koi extra coupon nahi</p>';
+  byId("couponList").querySelectorAll("[data-coupon-off]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var cp = state.coupons.filter(function(x){ return x.code === inp.getAttribute("data-coupon-off"); })[0];
+      var v = parseInt(inp.value, 10);
+      if(cp && !isNaN(v) && v >= 1 && v <= 90){ cp.off = v; toast("Coupon " + cp.code + " ka discount ab " + v + "% hai"); }
+      else { inp.value = cp ? cp.off : ""; toast("Discount 1 se 90 ke darmiyan rakhein"); }
+    });
+  });
+  byId("campaignList").querySelectorAll("[data-delcampaign]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-delcampaign");
+      var c = state.campaigns.filter(function(x){ return x.id === id; })[0];
+      state.campaigns = state.campaigns.filter(function(x){ return x.id !== id; });
+      toast("Sale “" + (c ? c.name : "") + "” delete ho gayi");
+      renderSales(); renderDashboard();
+    });
+  });
+  byId("couponList").querySelectorAll("[data-delcoupon]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.coupons = state.coupons.filter(function(x){ return x.code !== b.getAttribute("data-delcoupon"); });
+      toast("Coupon delete ho gaya");
+      renderSales();
+    });
+  });
+}
+byId("addSaleBtn").addEventListener("click", function(){
+  var name = byId("newSaleName").value.trim();
+  var off = parseInt(byId("newSaleOff").value, 10);
+  var code = byId("newSaleCode").value.trim().toUpperCase().replace(/\s+/g, "");
+  if(!name || isNaN(off) || off < 1 || off > 90 || !code){ toast("Sale ka naam, sahi discount % aur coupon code likhein"); return; }
+  if(state.campaigns.some(function(c){ return c.code === code; }) || state.coupons.some(function(c){ return c.code === code; })){ toast("Ye coupon code pehle se istemal ho raha hai"); return; }
+  state.campaigns.push({ id:"custom-" + Date.now(), name:name, off:off, code:code, desc:"Admin panel se banayi gayi apni sale.", active:false, custom:true });
+  byId("newSaleName").value = ""; byId("newSaleOff").value = ""; byId("newSaleCode").value = "";
+  toast("Sale “" + name + "” ban gayi — upar wali list se use selected karein");
+  renderSales();
+});
+byId("addCouponBtn").addEventListener("click", function(){
+  var code = byId("newCouponCode").value.trim().toUpperCase().replace(/\s+/g, "");
+  var off = parseInt(byId("newCouponOff").value, 10);
+  if(!code || isNaN(off) || off < 1 || off > 90){ toast("Coupon code aur sahi discount % likhein"); return; }
+  if(state.coupons.some(function(c){ return c.code === code; }) || state.campaigns.some(function(c){ return c.code === code; })){ toast("Ye code pehle se istemal ho raha hai"); return; }
+  state.coupons.push({ code:code, off:off });
+  byId("newCouponCode").value = ""; byId("newCouponOff").value = "";
+  toast("Coupon " + code + " (−" + off + "%) add ho gaya");
+  renderSales();
+});
+
+/* ================= HERO ================= */
+function renderHero(){
+  var sel = byId("heroLaptopSel");
+  var featured = state.laptops.filter(function(l){ return l.featured; });
+  var pool = featured.length ? featured : state.laptops;
+  sel.innerHTML = pool.map(function(l){
+    return '<option value="' + esc(l.slug) + '"' + (l.slug === state.hero.laptop ? " selected" : "") + '>' + esc(l.name) + '</option>';
+  }).join("");
+  byId("heroEyebrow").value = state.hero.eyebrow;
+  byId("heroTitle").value = state.hero.title;
+  byId("heroSub").value = state.hero.sub;
+  byId("heroRotate").value = state.hero.rotateSec;
+  drawHeroPreview();
+}
+function drawHeroPreview(){
+  var l = lapBySlug(state.hero.laptop) || state.laptops[0];
+  byId("heroPreview").innerHTML =
+    '<div><div class="eyebrow">' + esc(state.hero.eyebrow) + '</div>' +
+    '<h3>' + esc(state.hero.title) + '</h3><p>' + esc(state.hero.sub) + '</p>' +
+    '<div class="hbtns"><span class="hbtn">Shop Laptops</span><span class="hbtn ghost">Browse Brands</span></div>' +
+    '<p style="margin-top:12px;font-size:12.5px;color:#9ec5ff">Hero laptop har ' + state.hero.rotateSec + ' second baad featured laptops mein badalta rehta hai.</p></div>' +
+    '<div>' + (l ? '<img src="' + esc(l.img) + '" alt="' + esc(l.name) + ' hero photo" onerror="this.style.display=\'none\'" /><div class="hmodel">' + esc(l.name) + ' · ' + esc(l.cat) + '</div>' : '') + '</div>';
+}
+byId("heroLaptopSel").addEventListener("change", function(){ state.hero.laptop = this.value; drawHeroPreview(); toast("Hero laptop badal gaya"); });
+byId("heroEyebrow").addEventListener("input", function(){ state.hero.eyebrow = this.value; drawHeroPreview(); });
+byId("heroTitle").addEventListener("input", function(){ state.hero.title = this.value; drawHeroPreview(); });
+byId("heroSub").addEventListener("input", function(){ state.hero.sub = this.value; drawHeroPreview(); });
+byId("heroRotate").addEventListener("change", function(){
+  var v = parseInt(this.value, 10);
+  state.hero.rotateSec = (!isNaN(v) && v >= 2 && v <= 30) ? v : 5;
+  this.value = state.hero.rotateSec;
+  drawHeroPreview();
+  toast("Hero rotation " + state.hero.rotateSec + " second set ho gaya");
+});
+
+/* ================= SETTINGS ================= */
+var THEMES = [
+  { id:"blue", name:"Blue", color:"#1d6fe0" },
+  { id:"blackgold", name:"Black + Gold", color:"#c9a227" },
+  { id:"green", name:"Green", color:"#12805c" },
+  { id:"maroon", name:"Maroon", color:"#8c2434" },
+  { id:"teal", name:"Teal", color:"#0e7c86" }
+];
+function renderSettings(){
+  byId("waInput").value = state.waDisplay;
+  updateWaTest();
+  byId("themeSwatches").innerHTML = THEMES.map(function(t){
+    return '<button class="swatch' + (state.theme.accent === t.id ? " on" : "") + '" data-theme-pick="' + t.id + '" style="background:' + t.color + '" aria-label="' + esc(t.name) + ' theme"><span>' + esc(t.name) + '</span></button>';
+  }).join("");
+  byId("themeSwatches").querySelectorAll("[data-theme-pick]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.theme.accent = b.getAttribute("data-theme-pick");
+      var t = THEMES.filter(function(x){ return x.id === state.theme.accent; })[0];
+      toast("Website theme: " + t.name);
+      renderSettings();
+    });
+  });
+  byId("siteModeSel").value = state.theme.siteMode;
+}
+function updateWaTest(){
+  byId("waTestBtn").href = "https://wa.me/" + state.wa + "?text=" + encodeURIComponent("Assalam-o-Alaikum! Ye HS Laptop admin panel se test message hai.");
+}
+byId("waSaveBtn").addEventListener("click", function(){
+  var raw = byId("waInput").value.replace(/\D/g, "");
+  if(raw.length < 10){ toast("Sahi WhatsApp number likhein"); return; }
+  if(raw.indexOf("0") === 0) raw = "92" + raw.slice(1);
+  state.wa = raw;
+  state.waDisplay = byId("waInput").value.trim();
+  updateWaTest();
+  toast("WhatsApp number save ho gaya: " + state.waDisplay + " — ab saare orders isi par jayenge");
+});
+byId("siteModeSel").addEventListener("change", function(){
+  state.theme.siteMode = this.value;
+  toast("Website ka default mode set ho gaya");
+});
+
+/* ================= EXPORT ================= */
+function exportJSON(){
+  var data = {
+    exportedFrom: "HS Laptop Admin Panel",
+    exportedAt: new Date().toISOString(),
+    whatsapp: state.wa,
+    whatsappDisplay: state.waDisplay,
+    theme: state.theme,
+    hero: state.hero,
+    brands: state.brands,
+    categories: state.categories,
+    saleCampaigns: state.campaigns,
+    extraCoupons: state.coupons,
+    laptops: state.laptops,
+    orders: state.orders
+  };
+  var blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hs-laptop-settings.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast("File download ho gayi — hs-laptop-settings.json");
+}
+byId("exportBtn").addEventListener("click", exportJSON);
+byId("dashExport").addEventListener("click", exportJSON);
+
+/* ================= MODALS ================= */
+function closeModal(m){ m.classList.remove("open"); }
+document.querySelectorAll(".modal").forEach(function(m){
+  m.addEventListener("click", function(e){ if(e.target === m) closeModal(m); });
+  m.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click", function(){ closeModal(m); }); });
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") document.querySelectorAll(".modal.open").forEach(closeModal);
+});
+
+/* ================= INIT ================= */
+function renderAll(){
+  renderDashboard();
+  renderBrandFilter();
+  renderLaptops();
+  renderOrders();
+  renderCatalog();
+  renderSales();
+  renderHero();
+  renderSettings();
+  saveState();
+}
+/* ---- Supabase login / setup / password-change wiring ---- */
+try{ var _st = localStorage.getItem(LS_PANEL_THEME); if(_st) document.documentElement.setAttribute("data-theme", _st); }catch(e){}
+byId("loginThemeBtn").addEventListener("click", togglePanelTheme);
+byId("themeToggle").addEventListener("click", togglePanelTheme);
+byId("setupToggle").addEventListener("click", function(){
+  byId("loginBox").hidden = true;
+  byId("setupBox").hidden = false;
+  byId("suEmail").focus();
+});
+byId("backLogin").addEventListener("click", function(){
+  byId("setupBox").hidden = true;
+  byId("loginBox").hidden = false;
+  byId("liEmail").focus();
+});
+byId("loginBtn").addEventListener("click", function(){
+  var email = byId("liEmail").value.trim();
+  var pass = byId("liPass").value;
+  if(!email || !pass){ loginErr.hidden = false; loginErr.textContent = "Gmail aur password dono likhein."; return; }
+  if(!sb){ loginErr.hidden = false; loginErr.textContent = "Supabase library load nahi hui — internet check kar ke page dobara kholein."; return; }
+  loginErr.hidden = false; loginErr.textContent = "Login ho raha hai…";
+  sb.auth.signInWithPassword({ email:email, password:pass }).then(function(res){
+    if(res.error){ loginErr.hidden = false; loginErr.textContent = sbErrMsg(res.error); return; }
+    return sbAfterAuth(email);
+  }).catch(function(e){ loginErr.hidden = false; loginErr.textContent = sbErrMsg(e); });
+});
+byId("setupBtn").addEventListener("click", function(){
+  var email = byId("suEmail").value.trim();
+  var p1 = byId("suPass").value, p2 = byId("suPass2").value;
+  if(!email || p1.length < 6){ setupErr.hidden = false; setupErr.textContent = "Gmail likhein aur password kam az kam 6 harf ka rakhein."; return; }
+  if(p1 !== p2){ setupErr.hidden = false; setupErr.textContent = "Dono password ek jaise nahi hain."; return; }
+  if(!sb){ setupErr.hidden = false; setupErr.textContent = "Supabase library load nahi hui — internet check kar ke page dobara kholein."; return; }
+  setupErr.hidden = false; setupErr.textContent = "Account ban raha hai…";
+  sb.auth.signUp({ email:email, password:p1 }).then(function(res){
+    if(res.error){ setupErr.hidden = false; setupErr.textContent = sbErrMsg(res.error); return; }
+    return sb.auth.signInWithPassword({ email:email, password:p1 }).then(function(r2){
+      if(r2.error){ setupErr.hidden = false; setupErr.textContent = sbErrMsg(r2.error); return; }
+      return sbAfterAuth(email);
+    });
+  }).catch(function(e){ setupErr.hidden = false; setupErr.textContent = sbErrMsg(e); });
+});
+byId("changePassBtn").addEventListener("click", function(){
+  var cur = byId("curPass").value, np = byId("newPass").value;
+  if(np.length < 6){ toast("Naya password kam az kam 6 harf ka rakhein"); return; }
+  if(!sb){ toast("Supabase se connect nahi ho raha"); return; }
+  sb.auth.signInWithPassword({ email:sbUserEmail, password:cur }).then(function(res){
+    if(res.error){ toast("Purana password ghalat hai"); return; }
+    return sb.auth.updateUser({ password:np }).then(function(r2){
+      if(r2.error){ toast(sbErrMsg(r2.error)); return; }
+      toast("Password badal gaya");
+      byId("curPass").value = ""; byId("newPass").value = "";
+    });
+  }).catch(function(e){ toast(sbErrMsg(e)); });
+});
+byId("logoutBtn").addEventListener("click", doLogout);
+byId("logoutBtn2").addEventListener("click", doLogout);
+
+/* ---- Gate: Supabase session ---- */
+if(sb){
+  sb.auth.getSession().then(function(res){
+    var em = res.data && res.data.session && res.data.session.user && res.data.session.user.email;
+    if(em){ sbAfterAuth(em); } else { showLogin(); }
+  }).catch(function(){ showLogin(); });
+  sb.auth.onAuthStateChange(function(ev){
+    if(ev === "SIGNED_OUT"){ sbAuthed = false; sbUserEmail = ""; stopOrderPolling(); showLogin(); }
+  });
+} else {
+  showLogin();
+}
+
+/* ---- Local cache autosave (Supabase sync is debounced on saveState) ---- */
+setInterval(saveStateLocal, 10000);
+window.addEventListener("beforeunload", saveStateLocal);
+</script>
+</body>
+</html>
