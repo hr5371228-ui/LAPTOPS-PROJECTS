@@ -2,6 +2,12 @@
   "rewrites": [{ "source": "/admin", "destination": "/admin.html" }],
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "laptop-rose.vercel.app" }],
+      "destination": "https://hslaptops.store/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "laptop-rose.vercel.app" }],
       "destination": "https://hslaptops.store/:path*",
